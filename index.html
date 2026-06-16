@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>系统解剖学刷题</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="app-header">
+    <div>
+      <p class="eyebrow">SXMU</p>
+      <h1>早上好</h1>
+    </div>
+  </header>
+
+  <main class="app-shell">
+    <section id="homeView" class="view active">
+      <div class="home-layout">
+        <section class="intro-panel">
+          <p class="section-kicker">keep focus</p>
+          <h2>系统解剖学</h2>
+          <p>
+            我会相信一切有尽头
+          </p>
+          <div class="action-row">
+            <button id="startPracticeBtn" class="primary-btn" type="button">开始练习</button>
+            <button id="openExamBtn" class="secondary-btn" type="button">真题模拟</button>
+            <button id="openWrongBookBtn" class="secondary-btn" type="button">查看错题本</button>
+            <button id="openImportantBookBtn" class="secondary-btn" type="button">查看重点题</button>
+          </div>
+          <div class="review-entry-panel" aria-label="考前复习">
+            <p class="section-kicker">Exam Boost</p>
+            <div class="action-row review-action-row">
+              <button id="openSprintBtn" class="secondary-btn" type="button">考前冲刺</button>
+              <button id="openMemorizeBtn" class="secondary-btn" type="button">只背模式</button>
+              <button id="openMasteryBtn" class="secondary-btn" type="button">掌握度</button>
+              <button id="openFrequentWrongBtn" class="secondary-btn" type="button">高频错题</button>
+            </div>
+          </div>
+          <div id="resumePracticeCard" class="resume-card hidden" aria-live="polite">
+            <div>
+              <p class="section-kicker">Continue</p>
+              <h3 id="resumePracticeTitle">继续上次练习</h3>
+              <p id="resumePracticeSummary"></p>
+            </div>
+            <div class="resume-actions">
+              <button id="resumePracticeBtn" class="primary-btn compact" type="button">继续上次练习</button>
+              <button id="clearResumeBtn" class="secondary-btn compact" type="button">清除记录</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="stats-grid" aria-label="学习统计">
+          <article class="stat-card">
+            <span>累计作答</span>
+            <strong id="totalAnswered">0</strong>
+          </article>
+          <article class="stat-card">
+            <span>正确题数</span>
+            <strong id="totalCorrect">0</strong>
+          </article>
+          <article class="stat-card">
+            <span>正确率</span>
+            <strong id="accuracyRate">0%</strong>
+          </article>
+          <article class="stat-card">
+            <span>错题数量</span>
+            <strong id="wrongCount">0</strong>
+          </article>
+        </section>
+      </div>
+    </section>
+
+    <section id="practiceView" class="view">
+      <div class="page-actions">
+        <button class="secondary-btn compact back-home-btn" type="button">返回首页</button>
+      </div>
+      <div class="practice-toolbar">
+        <label for="chapterFilter">
+          <span>章节筛选</span>
+          <select id="chapterFilter"></select>
+        </label>
+        <label for="questionTypeFilter">
+          <span>题型</span>
+          <select id="questionTypeFilter"></select>
+        </label>
+        <label id="subtypeFilterLabel" for="subtypeFilter">
+          <span>选择题亚型</span>
+          <select id="subtypeFilter"></select>
+        </label>
+        <button id="resetFilterBtn" class="secondary-btn compact" type="button">重置</button>
+        <button id="redoChapterBtn" class="secondary-btn compact" type="button">重做本章节</button>
+        <button id="redoWeakChapterBtn" class="secondary-btn compact" type="button">重做本章节错题/未掌握题</button>
+      </div>
+
+      <section class="search-panel" aria-label="搜索题目">
+        <label for="questionSearchInput">
+          <span>搜索题目</span>
+          <input id="questionSearchInput" type="search" placeholder="搜索题号 / 题干 / 考点 / 答案" autocomplete="off">
+        </label>
+        <div id="searchResults" class="search-results" aria-live="polite"></div>
+      </section>
+
+      <section class="question-panel" aria-live="polite">
+        <div class="question-meta">
+          <span id="questionProgress">第 0 / 0 题</span>
+        </div>
+        <div id="questionInfo" class="question-info"></div>
+        <div id="practiceRecordStatus" class="practice-record-status" aria-live="polite"></div>
+        <h2 id="questionText">暂无题目</h2>
+        <form id="answerForm" class="options-list"></form>
+        <div class="practice-actions">
+          <button id="prevQuestionBtn" class="secondary-btn" type="button">上一题</button>
+          <button id="redoCurrentQuestionBtn" class="secondary-btn" type="button">重做本题</button>
+          <button id="markImportantBtn" class="secondary-btn important-btn" type="button">标记重点</button>
+          <button id="submitAnswerBtn" class="primary-btn" type="button">提交答案</button>
+          <button id="nextQuestionBtn" class="secondary-btn" type="button">下一题</button>
+        </div>
+        <p id="importantStatus" class="inline-status" aria-live="polite"></p>
+
+        <section id="resultPanel" class="result-panel hidden">
+          <p id="resultStatus" class="result-status"></p>
+          <p><strong>正确答案：</strong><span id="correctAnswerText"></span></p>
+          <p><strong>解析：</strong><span id="explanationText"></span></p>
+          <p><strong>怎么记：</strong><span id="memoryTipText"></span></p>
+        </section>
+      </section>
+    </section>
+
+    <section id="wrongbookView" class="view">
+      <div class="page-actions">
+        <button class="secondary-btn compact back-home-btn" type="button">返回首页</button>
+      </div>
+      <div class="section-heading">
+        <div>
+          <p class="section-kicker">LocalStorage</p>
+          <h2>错题本</h2>
+        </div>
+        <div class="data-actions">
+          <button id="exportDataBtn" class="secondary-btn compact" type="button">导出错题、重点题和统计数据</button>
+          <label class="secondary-btn compact import-btn" for="importDataInput">导入备份数据</label>
+          <input id="importDataInput" class="hidden-input" type="file" accept="application/json,.json">
+          <button id="clearWrongBookBtn" class="secondary-btn compact danger" type="button">清空错题本</button>
+          <button id="clearAllDataBtn" class="secondary-btn compact danger" type="button">清空全部数据</button>
+        </div>
+      </div>
+      <div class="wrongbook-toolbar">
+        <label for="wrongBookFilter">
+          <span>错题筛选</span>
+          <select id="wrongBookFilter"></select>
+        </label>
+        <button id="redoWrongBookBtn" class="primary-btn compact" type="button">重做当前筛选错题</button>
+        <p id="wrongRedoSummary" class="inline-status" aria-live="polite"></p>
+      </div>
+      <div id="wrongBookList" class="wrong-list"></div>
+    </section>
+
+    <section id="importantView" class="view">
+      <div class="page-actions">
+        <button class="secondary-btn compact back-home-btn" type="button">返回首页</button>
+      </div>
+      <div class="section-heading">
+        <div>
+          <p class="section-kicker">Important</p>
+          <h2>重点题本</h2>
+        </div>
+        <div class="data-actions">
+          <button id="practiceImportantBtn" class="secondary-btn compact" type="button">开始练习重点题</button>
+          <button id="clearImportantBookBtn" class="secondary-btn compact danger" type="button">清空重点题</button>
+        </div>
+      </div>
+      <div id="importantBookList" class="wrong-list"></div>
+    </section>
+
+    <section id="examListView" class="view">
+      <div class="page-actions">
+        <button class="secondary-btn compact back-home-btn" type="button">返回首页</button>
+      </div>
+      <div class="section-heading">
+        <div>
+          <p class="section-kicker">Exam</p>
+          <h2>真题模拟</h2>
+        </div>
+      </div>
+      <div id="examPaperList" class="exam-paper-list"></div>
+    </section>
+
+    <section id="examPracticeView" class="view">
+      <div class="page-actions exam-page-actions">
+        <button id="backToExamListBtn" class="secondary-btn compact" type="button">返回套卷列表</button>
+        <div id="examTimer" class="exam-timer">00:00</div>
+      </div>
+      <section class="question-panel" aria-live="polite">
+        <div class="question-meta">
+          <span id="examQuestionProgress">第 0 / 0 题</span>
+          <span id="examPaperTitle"></span>
+        </div>
+        <div id="examQuestionInfo" class="question-info"></div>
+        <h2 id="examQuestionText">暂无题目</h2>
+        <form id="examAnswerForm" class="options-list"></form>
+        <div class="practice-actions">
+          <button id="examPrevQuestionBtn" class="secondary-btn" type="button">上一题</button>
+          <button id="examNextQuestionBtn" class="secondary-btn" type="button">下一题</button>
+          <button id="submitExamBtn" class="primary-btn" type="button">交卷</button>
+        </div>
+      </section>
+    </section>
+
+    <section id="examResultView" class="view">
+      <div class="page-actions">
+        <button id="backToExamListFromResultBtn" class="secondary-btn compact" type="button">返回套卷列表</button>
+      </div>
+      <div id="examResultContent" class="exam-result"></div>
+    </section>
+
+    <section id="sprintView" class="view">
+      <div class="page-actions">
+        <button class="secondary-btn compact back-home-btn" type="button">返回首页</button>
+      </div>
+      <div class="section-heading">
+        <div>
+          <p class="section-kicker">Sprint</p>
+          <h2>考前冲刺</h2>
+        </div>
+      </div>
+      <section id="sprintSetupPanel" class="review-panel">
+        <label for="sprintSizeSelect">
+          <span>冲刺题量</span>
+          <select id="sprintSizeSelect">
+            <option value="20">20 题</option>
+            <option value="50">50 题</option>
+            <option value="100">100 题</option>
+            <option value="all">全部</option>
+          </select>
+        </label>
+        <button id="startSprintBtn" class="primary-btn" type="button">生成冲刺练习</button>
+        <p id="sprintNotice" class="inline-status" aria-live="polite"></p>
+      </section>
+      <section id="sprintPracticePanel" class="question-panel hidden" aria-live="polite">
+        <div class="question-meta">
+          <span id="sprintQuestionProgress">第 0 / 0 题</span>
+        </div>
+        <div id="sprintQuestionInfo" class="question-info"></div>
+        <h2 id="sprintQuestionText">暂无题目</h2>
+        <form id="sprintAnswerForm" class="options-list"></form>
+        <div class="practice-actions">
+          <button id="sprintPrevQuestionBtn" class="secondary-btn" type="button">上一题</button>
+          <button id="sprintSubmitAnswerBtn" class="primary-btn" type="button">提交答案</button>
+          <button id="sprintNextQuestionBtn" class="secondary-btn" type="button">下一题</button>
+          <button id="sprintFinishBtn" class="secondary-btn" type="button">完成冲刺</button>
+        </div>
+        <section id="sprintAnswerResultPanel" class="result-panel hidden">
+          <p id="sprintResultStatus" class="result-status"></p>
+          <p><strong>正确答案：</strong><span id="sprintCorrectAnswerText"></span></p>
+          <p><strong>解析：</strong><span id="sprintExplanationText"></span></p>
+          <p><strong>怎么记：</strong><span id="sprintMemoryTipText"></span></p>
+        </section>
+      </section>
+      <div id="sprintResultContent" class="exam-result hidden"></div>
+    </section>
+
+    <section id="memorizeView" class="view">
+      <div class="page-actions">
+        <button class="secondary-btn compact back-home-btn" type="button">返回首页</button>
+      </div>
+      <div class="section-heading">
+        <div>
+          <p class="section-kicker">Review</p>
+          <h2>只背模式</h2>
+        </div>
+      </div>
+      <section class="review-panel memorize-setup">
+        <label for="memorizeSourceSelect">
+          <span>背诵来源</span>
+          <select id="memorizeSourceSelect">
+            <option value="chapter">按章节背</option>
+            <option value="wrong">只背错题</option>
+            <option value="important">只背重点题</option>
+            <option value="examWrong">只看真题错题</option>
+            <option value="all">全部题库</option>
+          </select>
+        </label>
+        <label id="memorizeChapterLabel" for="memorizeChapterSelect">
+          <span>章节</span>
+          <select id="memorizeChapterSelect"></select>
+        </label>
+        <button id="startMemorizeBtn" class="primary-btn" type="button">开始只背</button>
+        <p id="memorizeNotice" class="inline-status" aria-live="polite"></p>
+      </section>
+      <section id="memorizeProgressPrompt" class="memorize-progress-card hidden" aria-live="polite">
+        <div>
+          <p class="section-kicker">Continue</p>
+          <h3>上次背到</h3>
+          <p id="memorizeProgressSummary">暂无记录</p>
+        </div>
+        <div class="review-action-row memorize-progress-actions">
+          <button id="continueMemorizeBtn" class="primary-btn compact" type="button">继续上次背诵</button>
+          <button id="restartMemorizeBtn" class="secondary-btn compact" type="button">重新开始</button>
+          <button id="clearMemorizeProgressBtn" class="secondary-btn compact subtle-action" type="button">清除只背记录</button>
+        </div>
+      </section>
+      <section id="memorizeQuestionPanel" class="question-panel hidden" aria-live="polite">
+        <div class="memorize-display-settings" aria-label="只背显示设置">
+          <span class="memorize-display-label">只背显示：</span>
+          <button id="memorizeToggleAnswerDefault" class="memorize-toggle" type="button" aria-pressed="false">答案常开</button>
+          <button id="memorizeToggleExplanationDefault" class="memorize-toggle" type="button" aria-pressed="false">解析常开</button>
+          <button id="memorizeToggleMemoryDefault" class="memorize-toggle" type="button" aria-pressed="false">怎么记常开</button>
+        </div>
+        <div class="question-meta">
+          <span id="memorizeProgress">第 0 / 0 题</span>
+        </div>
+        <div id="memorizeInfo" class="question-info"></div>
+        <h2 id="memorizeText">暂无题目</h2>
+        <div id="memorizeOptions" class="options-list"></div>
+        <div class="practice-actions">
+          <button id="memorizePrevBtn" class="secondary-btn" type="button">上一题</button>
+          <button id="memorizeShowAnswerBtn" class="primary-btn" type="button">显示答案</button>
+          <button id="memorizeShowExplanationBtn" class="secondary-btn" type="button">显示解析</button>
+          <button id="memorizeShowMemoryBtn" class="secondary-btn" type="button">显示怎么记</button>
+          <button id="memorizeMarkImportantBtn" class="secondary-btn important-btn" type="button">标记重点</button>
+          <button id="memorizeNextBtn" class="secondary-btn" type="button">下一题</button>
+          <button id="memorizeExitBtn" class="secondary-btn" type="button">退出只背模式</button>
+        </div>
+        <section id="memorizeRevealPanel" class="result-panel hidden">
+          <p id="memorizeAnswerBlock" class="hidden"></p>
+          <p id="memorizeExplanationBlock" class="hidden"></p>
+          <p id="memorizeMemoryTipBlock" class="hidden"></p>
+        </section>
+      </section>
+    </section>
+
+    <section id="masteryView" class="view">
+      <div class="page-actions">
+        <button class="secondary-btn compact back-home-btn" type="button">返回首页</button>
+      </div>
+      <div class="section-heading">
+        <div>
+          <p class="section-kicker">Progress</p>
+          <h2>章节掌握度</h2>
+        </div>
+      </div>
+      <div id="masteryOverview" class="mastery-overview"></div>
+      <div id="masteryChapterList" class="mastery-list"></div>
+    </section>
+
+    <section id="frequentWrongView" class="view">
+      <div class="page-actions">
+        <button class="secondary-btn compact back-home-btn" type="button">返回首页</button>
+      </div>
+      <div class="section-heading">
+        <div>
+          <p class="section-kicker">Repeat</p>
+          <h2>高频错题</h2>
+        </div>
+      </div>
+      <div id="frequentWrongList" class="wrong-list"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer" aria-label="页面署名">
+    由藻上豪整理制作 · 仅供课程复习使用
+  </footer>
+
+  <script src="questions.js"></script>
+  <script src="examQuestions.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
